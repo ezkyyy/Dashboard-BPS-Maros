@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring SE2026 - BPS Kabupaten Maros</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+            inter: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bps: {
+              blue: '#005AA9',
+              'blue-dark': '#004687',
+              'blue-light': '#EBF3FA',
+              green: '#6DBE45',
+              'green-dark': '#569E33',
+              'green-light': '#EFF8EA',
+              orange: '#F7941D',
+              'orange-dark': '#D97B0B',
+              'orange-light': '#FEF3E6',
+              canvas: '#F4F7FA',
+              border: '#E2E8F0',
+            },
+          },
+          boxShadow: {
+            card: '0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03)',
+            'card-hover': '0 10px 25px -5px rgba(0, 90, 169, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js & Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-bps-canvas text-slate-800 font-sans antialiased selection:bg-bps-blue/15 selection:text-bps-blue">
+  <!-- Mobile / Tablet Sidebar Backdrop -->
+  <div
+    id="sidebar-backdrop"
+    class="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[2px] hidden lg:hidden transition-opacity"
+  ></div>
+
+  <div class="min-h-screen flex">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside
+      id="sidebar"
+      class="fixed inset-y-0 left-0 z-40 w-72 bg-bps-blue text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shadow-xl lg:shadow-none"
+    >
+      <!-- Sidebar Header & BPS Logo -->
+      <div class="px-5 py-5 border-b border-white/15 flex items-center justify-between">
+        <div class="flex items-center gap-3.5">
+          <!-- Placeholder SVG Logo 3 Kurva Khas BPS (Biru - Hijau - Oranye) -->
+          <div class="w-11 h-11 rounded-xl bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 56" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo BPS">
+              <!-- Kurva Biru BPS -->
+              <path
+                d="M8 14C19 7 35 7 50 15C54 17 57 19 58 21C47 16 32 14 16 19C11 20.5 7 22 6 22C6 18.5 6.5 15.2 8 14Z"
+                fill="#005AA9"
+              />
+              <!-- Kurva Hijau BPS -->
+              <path
+                d="M7 27C19 20 36 20 52 28C55.5 30 58 32 59 33.5C47 28 31 27 15 32C10.5 33.5 7 35 6 35C6 31.5 6.2 28.5 7 27Z"
+                fill="#6DBE45"
+              />
+              <!-- Kurva Oranye BPS -->
+              <path
+                d="M7 40C19 33 36 33 52 41C55.5 43 58 45 59 46.5C47 41 31 40 15 45C10.5 46.5 7 48 6 48C6 44.5 6.2 41.5 7 40Z"
+                fill="#F7941D"
+              />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-bold tracking-wide text-white leading-tight truncate">
+              BPS KABUPATEN MAROS
+            </h1>
+            <p class="text-xs font-medium text-blue-100/90 mt-0.5 flex items-center gap-1.5">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-bps-orange"></span>
+              Monitoring SE2026
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="close-sidebar-btn"
+          class="lg:hidden p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition"
+          aria-label="Tutup menu"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Kode Satker Pill -->
+      <div class="px-5 pt-4 pb-2">
+        <div class="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 flex items-center justify-between text-xs">
+          <div>
+            <span class="text-blue-100/75 block text-[11px]">Kode Wilayah / Satker</span>
+            <span class="font-semibold text-white">7309 • Kab. Maros</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-bps-green/25 text-[#d7f5c7] font-semibold text-[11px] border border-bps-green/40">
+            SE2026
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3.5 py-3 space-y-1 overflow-y-auto" aria-label="Navigasi Utama">
+        <p class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-200/70">
+          Menu Utama
+        </p>
+
+        <button
+          data-nav="dashboard"
+          class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all"
+        >
+          <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i>
+          <span>Dashboard Utama</span>
+        </button>
+
+        <button
+          data-nav="wilayah"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all"
+        >
+          <i data-lucide="map-pinned" class="w-[18px] h-[18px] shrink-0"></i>
+          <span class="flex-1 text-left">Progres Wilayah</span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-blue-100">14 Kec</span>
+        </button>
+
+        <button
+          data-nav="petugas"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all"
+        >
+          <i data-lucide="users" class="w-[18px] h-[18px] shrink-0"></i>
+          <span class="flex-1 text-left">Kinerja Petugas</span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-blue-100">390</span>
+        </button>
+
+        <button
+          data-nav="anomali"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all"
+        >
+          <i data-lucide="shield-alert" class="w-[18px] h-[18px] shrink-0"></i>
+          <span class="flex-1 text-left">Data Anomali & Validasi</span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-bps-orange text-white font-semibold">1.240</span>
+        </button>
+
+        <button
+          data-nav="laporan"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all"
+        >
+          <i data-lucide="file-spreadsheet" class="w-[18px] h-[18px] shrink-0"></i>
+          <span>Laporan & Ekspor</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer Info -->
+      <div class="p-4 border-t border-white/15">
+        <div class="rounded-xl bg-bps-blue-dark/70 border border-white/10 p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-white">Periode Lapangan</span>
+            <span class="text-[11px] font-semibold text-bps-green">Hari ke-18 / 30</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+            <div class="h-full bg-bps-green rounded-full" style="width: 60%"></div>
+          </div>
+          <p class="text-[11px] text-blue-100/80 mt-2">
+            1 Mei – 30 Mei 2026 • FASIH Mobile & Web
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN SHELL ==================== -->
+    <div class="flex-1 lg:pl-72 flex flex-col min-w-0">
+      <!-- Topbar Header -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-bps-border px-4 sm:px-6 lg:px-8 py-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Left: Mobile Toggle + Page Title -->
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              id="open-sidebar-btn"
+              class="lg:hidden p-2 rounded-xl border border-bps-border text-slate-600 hover:bg-slate-50 transition"
+              aria-label="Buka navigasi"
+            >
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">
+                  Dashboard Monitoring Lapangan SE2026
+                </h2>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-bps-blue-light text-bps-blue">
+                  Kabupaten Maros
+                </span>
+              </div>
+              <p id="page-subtitle" class="text-xs text-slate-500 truncate">
+                Pemantauan real-time pencacahan unit usaha/perusahaan & validasi PML
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Period Filter, Sync Badge, Admin Profile -->
+          <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+            <!-- Filter Periode/Tanggal -->
+            <div class="relative flex items-center">
+              <i data-lucide="calendar" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
+              <select
+                id="period-filter"
+                aria-label="Filter periode data"
+                class="pl-9 pr-8 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100/80 border border-bps-border rounded-xl focus:outline-none focus:ring-2 focus:ring-bps-blue/25 focus:border-bps-blue transition cursor-pointer appearance-none"
+              >
+                <option value="all">1 – 18 Mei 2026 (Kumulatif)</option>
+                <option value="7d">7 Hari Terakhir (12 – 18 Mei)</option>
+                <option value="today">Hari Ini (18 Mei 2026)</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 pointer-events-none"></i>
+            </div>
+
+            <!-- Badge Status Sinkronisasi -->
+            <button
+              id="sync-btn"
+              title="Klik untuk sinkronisasi ulang data FASIH"
+              class="hidden md:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-bps-green-light border border-bps-green/30 text-bps-green-dark text-xs font-semibold hover:bg-bps-green/15 transition"
+            >
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-bps-green opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-bps-green"></span>
+              </span>
+              <span id="sync-status-text">Tersinkronisasi • 15:40 WITA</span>
+            </button>
+
+            <!-- Profil Admin -->
+            <div class="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-bps-border">
+              <div class="w-9 h-9 rounded-xl bg-bps-blue text-white font-bold text-xs flex items-center justify-center shadow-sm">
+                AM
+              </div>
+              <div class="hidden xl:block text-left leading-tight">
+                <p class="text-xs font-semibold text-slate-800">Andi Mappiare, S.ST</p>
+                <p class="text-[11px] text-slate-500">Admin Teknis SE2026</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== MAIN CONTENT ==================== -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] w-full mx-auto">
+        <!-- VIEW: DASHBOARD UTAMA -->
+        <section id="view-dashboard" class="space-y-6">
+          <!-- BARIS 1: 4 KARTU STATISTIK (KPI CARDS) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5">
+            <!-- KPI 1: Total Target Unit Usaha / SLS -->
+            <article class="kpi-card bg-white rounded-xl border border-bps-border p-5 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Total Target Unit Usaha
+                  </p>
+                  <div class="mt-2 flex items-baseline gap-2">
+                    <h3 id="kpi-target" class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">
+                      48.520
+                    </h3>
+                    <span class="text-xs font-medium text-slate-500">usaha</span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-bps-blue-light text-bps-blue flex items-center justify-center shrink-0">
+                  <i data-lucide="building-2" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500 flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-bps-blue"></i>
+                  1.428 SLS • 103 Desa/Kel
+                </span>
+                <span class="font-semibold text-bps-blue">14 Kecamatan</span>
+              </div>
+            </article>
+
+            <!-- KPI 2: Realisasi Tercacah & Valid -->
+            <article class="kpi-card bg-white rounded-xl border border-bps-border p-5 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Realisasi Tercacah & Valid
+                  </p>
+                  <div class="mt-2 flex items-baseline gap-2">
+                    <h3 id="kpi-realisasi" class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">
+                      34.890
+                    </h3>
+                    <span
+                      id="kpi-realisasi-pct"
+                      class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-bps-green-light text-bps-green-dark"
+                    >
+                      71,9%
+                    </span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-bps-green-light text-bps-green-dark flex items-center justify-center shrink-0">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="mt-3.5">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                  <span class="text-slate-500">Capaian vs Target Kumulatif</span>
+                  <span class="font-semibold text-bps-green-dark">+4,2% dari target harian</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    id="kpi-realisasi-bar"
+                    class="h-full bg-bps-green rounded-full transition-all duration-700"
+                    style="width: 71.9%"
+                  ></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- KPI 3: Menunggu Validasi PML / Anomali -->
+            <article class="kpi-card bg-white rounded-xl border border-bps-border p-5 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Menunggu Validasi / Anomali
+                  </p>
+                  <div class="mt-2 flex items-baseline gap-2">
+                    <h3 id="kpi-anomali" class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">
+                      1.240
+                    </h3>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-bps-orange-light text-bps-orange-dark border border-bps-orange/25">
+                      <span class="w-1.5 h-1.5 rounded-full bg-bps-orange"></span>
+                      Perlu Verifikasi
+                    </span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-bps-orange-light text-bps-orange-dark flex items-center justify-center shrink-0">
+                  <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">892 antrean PML • 348 anomali isian</span>
+                <button
+                  onclick="switchNav('anomali')"
+                  class="font-semibold text-bps-orange-dark hover:underline inline-flex items-center gap-1"
+                >
+                  Tinjau <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- KPI 4: Petugas Lapangan Aktif -->
+            <article class="kpi-card bg-white rounded-xl border border-bps-border p-5 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Petugas Lapangan Aktif
+                  </p>
+                  <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
+                    <h3 class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">
+                      312 <span class="text-sm font-bold text-slate-600">PPL</span>
+                    </h3>
+                    <span class="text-slate-400 font-semibold">&amp;</span>
+                    <span class="text-xl font-extrabold text-bps-blue">
+                      78 <span class="text-sm font-bold text-slate-600">PML</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-bps-blue-light text-bps-blue flex items-center justify-center shrink-0">
+                  <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-bps-green"></span>
+                  98,2% kirim data hari ini
+                </span>
+                <span class="font-semibold text-slate-700">Rasio 1 : 4</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- BARIS 2: VISUALISASI DATA (2 KOLOM: 60% KIRI, 40% KANAN) -->
+          <div class="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-5">
+            <!-- Kolom Kiri (60%): Horizontal Bar Chart per Kecamatan -->
+            <div class="bg-white rounded-xl border border-bps-border p-5 sm:p-6 shadow-card flex flex-col">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">
+                    Capaian Progres per Kecamatan di Kabupaten Maros
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Persentase realisasi pencacahan &amp; validasi pada 14 kecamatan
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-bps-green"></span> &ge; 75% (Sesuai Target)
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-bps-blue"></span> 60–74% (Berjalan)
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-bps-orange"></span> &lt; 60% (Perlu Atensi)
+                  </span>
+                </div>
+              </div>
+              <div class="relative flex-1 min-h-[370px]">
+                <canvas id="kecamatanChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan (40%): Area/Line Chart Tren Harian -->
+            <div class="bg-white rounded-xl border border-bps-border p-5 sm:p-6 shadow-card flex flex-col">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">
+                    Tren Harian Pencacahan Lapangan
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Perbandingan Target Harian vs Realisasi Harian (unit usaha)
+                  </p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                  Rata-rata: 1.938/hari
+                </span>
+              </div>
+              <div class="relative flex-1 min-h-[300px]">
+                <canvas id="trendChart"></canvas>
+              </div>
+              <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-lg bg-slate-50 px-2 py-2">
+                  <p class="text-[11px] text-slate-500">Puncak Harian</p>
+                  <p class="text-xs sm:text-sm font-bold text-bps-blue mt-0.5">2.410 usaha</p>
+                </div>
+                <div class="rounded-lg bg-slate-50 px-2 py-2">
+                  <p class="text-[11px] text-slate-500">Target Harian</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">1.850 usaha</p>
+                </div>
+                <div class="rounded-lg bg-bps-green-light px-2 py-2">
+                  <p class="text-[11px] text-bps-green-dark">Deviasi Hari Ini</p>
+                  <p class="text-xs sm:text-sm font-bold text-bps-green-dark mt-0.5">+11,4%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BARIS 3: TABEL MONITORING DETAIL -->
+          <div class="bg-white rounded-xl border border-bps-border shadow-card overflow-hidden">
+            <!-- Header & Controls -->
+            <div class="p-5 sm:p-6 border-b border-bps-border flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">
+                  Monitoring Progres Petugas &amp; Wilayah Tugas (SLS)
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Pantau capaian PPL &amp; pengawasan PML per desa/kelurahan dan SLS di Kabupaten Maros
+                </p>
+              </div>
+
+              <!-- Search, Filter & Export -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Search Bar -->
+                <div class="relative flex-1 sm:flex-initial min-w-[220px]">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input
+                    id="search-input"
+                    type="text"
+                    placeholder="Cari nama petugas, PML, atau desa..."
+                    class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-bps-border rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-bps-blue/20 focus:border-bps-blue transition"
+                  />
+                </div>
+
+                <!-- Dropdown Filter Kecamatan -->
+                <div class="relative">
+                  <select
+                    id="kecamatan-filter"
+                    aria-label="Filter Kecamatan"
+                    class="pl-3 pr-8 py-2 text-sm bg-slate-50 border border-bps-border rounded-xl text-slate-700 font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-bps-blue/20 focus:border-bps-blue transition appearance-none cursor-pointer"
+                  >
+                    <option value="ALL">Semua Kecamatan (14)</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Dropdown Filter Status -->
+                <div class="relative">
+                  <select
+                    id="status-filter"
+                    aria-label="Filter Status"
+                    class="pl-3 pr-8 py-2 text-sm bg-slate-50 border border-bps-border rounded-xl text-slate-700 font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-bps-blue/20 focus:border-bps-blue transition appearance-none cursor-pointer"
+                  >
+                    <option value="ALL">Semua Status</option>
+                    <option value="Selesai">Selesai</option>
+                    <option value="Berjalan">Berjalan</option>
+                    <option value="Perlu Atensi">Perlu Atensi</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Export CSV Button -->
+                <button
+                  id="export-csv-btn"
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-bps-blue hover:bg-bps-blue-dark text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+                >
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Export Excel/CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Table Wrapper -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[920px]">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-bps-border text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-5">Nama Petugas (PPL)</th>
+                    <th class="py-3.5 px-4">Pengawas (PML)</th>
+                    <th class="py-3.5 px-4">Kecamatan &amp; Kelurahan/Desa</th>
+                    <th class="py-3.5 px-4 text-right">Target SLS</th>
+                    <th class="py-3.5 px-4 text-right">Tercacah</th>
+                    <th class="py-3.5 px-4 w-48">Persentase Progres</th>
+                    <th class="py-3.5 px-4 text-center">Status</th>
+                    <th class="py-3.5 px-5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="monitoring-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Rows populated dynamically by script.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table Footer & Pagination -->
+            <div class="px-5 py-3.5 bg-slate-50/60 border-t border-bps-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500">
+              <p id="table-count-info">Menampilkan 0 data</p>
+              <div class="flex items-center gap-1.5" id="table-pagination">
+                <!-- Pagination buttons rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PROGRES WILAYAH (KECAMATAN/DESA) -->
+        <section id="view-wilayah" class="hidden space-y-6">
+          <div class="bg-white rounded-xl border border-bps-border p-5 sm:p-6 shadow-card">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Rekapitulasi Capaian Wilayah (14 Kecamatan)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Ringkasan target SLS, target unit usaha, realisasi tercacah, dan sisa beban lapangan per kecamatan
+                </p>
+              </div>
+              <button
+                onclick="exportWilayahCSV()"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-bps-blue hover:bg-bps-blue-dark text-white text-xs font-semibold transition"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                Unduh Rekap Kecamatan
+              </button>
+            </div>
+            <div id="wilayah-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <!-- Populated by script.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: KINERJA PETUGAS (PML & PPL) -->
+        <section id="view-petugas" class="hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl border border-bps-border p-5 shadow-card">
+              <p class="text-xs font-semibold text-slate-500 uppercase">Rata-Rata Produktivitas PPL</p>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1.5">112 usaha / PPL</p>
+              <p class="text-xs text-bps-green-dark font-medium mt-1">Target minimal: 95 usaha kumulatif</p>
+            </div>
+            <div class="bg-white rounded-xl border border-bps-border p-5 shadow-card">
+              <p class="text-xs font-semibold text-slate-500 uppercase">Kecepatan Approval PML</p>
+              <p class="text-2xl font-extrabold text-bps-blue mt-1.5">3,4 jam</p>
+              <p class="text-xs text-slate-500 mt-1">Rata-rata waktu validasi sejak submit PPL</p>
+            </div>
+            <div class="bg-white rounded-xl border border-bps-border p-5 shadow-card">
+              <p class="text-xs font-semibold text-slate-500 uppercase">Petugas Butuh Pendampingan</p>
+              <p class="text-2xl font-extrabold text-bps-orange-dark mt-1.5">18 PPL</p>
+              <p class="text-xs text-slate-500 mt-1">Capaian di bawah 55% pada hari ke-18</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-bps-border p-5 sm:p-6 shadow-card">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Peringkat Tim Pengawasan (PML) Terbaik</h3>
+            <p class="text-xs text-slate-500 mb-4">Berdasarkan rata-rata progres tim PPL binaan dan tingkat kebersihan data</p>
+            <div id="pml-leaderboard" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <!-- Populated by script.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: DATA ANOMALI & VALIDASI -->
+        <section id="view-anomali" class="hidden space-y-6">
+          <div class="bg-white rounded-xl border border-bps-border p-5 sm:p-6 shadow-card">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Daftar Antrean Validasi PML &amp; Anomali Isian</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Temuan otomatis aturan validasi SE2026 (KBLI, koordinat geotagging, tenaga kerja, omzet ekstrem)
+                </p>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-bps-orange-light text-bps-orange-dark text-xs font-semibold border border-bps-orange/30">
+                1.240 Usaha Menunggu Verifikasi
+              </span>
+            </div>
+            <div id="anomali-list" class="space-y-3">
+              <!-- Populated by script.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: LAPORAN & EKSPOR -->
+        <section id="view-laporan" class="hidden space-y-6">
+          <div class="bg-white rounded-xl border border-bps-border p-5 sm:p-6 shadow-card">
+            <h3 class="text-base font-bold text-slate-900">Pusat Unduhan Laporan Monitoring SE2026</h3>
+            <p class="text-xs text-slate-500 mt-0.5 mb-5">
+              Ekspor rekapitulasi resmi untuk rapat evaluasi Kepala BPS Kabupaten Maros dan Tim Teknis
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-xl border border-bps-border p-5 flex flex-col justify-between hover:border-bps-blue/40 transition">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-bps-blue-light text-bps-blue flex items-center justify-center mb-3">
+                    <i data-lucide="table" class="w-5 h-5"></i>
+                  </div>
+                  <h4 class="font-bold text-sm text-slate-900">Rekap Progres Petugas (CSV)</h4>
+                  <p class="text-xs text-slate-500 mt-1">Seluruh daftar PPL, PML, wilayah SLS, target, realisasi, dan status lapangan.</p>
+                </div>
+                <button
+                  onclick="exportMonitoringCSV()"
+                  class="mt-4 w-full py-2 px-3 rounded-xl bg-bps-blue hover:bg-bps-blue-dark text-white text-xs font-semibold transition"
+                >
+                  Unduh CSV Petugas
+                </button>
+              </div>
+
+              <div class="rounded-xl border border-bps-border p-5 flex flex-col justify-between hover:border-bps-green/40 transition">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-bps-green-light text-bps-green-dark flex items-center justify-center mb-3">
+                    <i data-lucide="map" class="w-5 h-5"></i>
+                  </div>
+                  <h4 class="font-bold text-sm text-slate-900">Capaian per Kecamatan (CSV)</h4>
+                  <p class="text-xs text-slate-500 mt-1">Agregasi target dan realisasi 14 kecamatan di Kabupaten Maros beserta persentase.</p>
+                </div>
+                <button
+                  onclick="exportWilayahCSV()"
+                  class="mt-4 w-full py-2 px-3 rounded-xl bg-bps-green hover:bg-bps-green-dark text-white text-xs font-semibold transition"
+                >
+                  Unduh CSV Kecamatan
+                </button>
+              </div>
+
+              <div class="rounded-xl border border-bps-border p-5 flex flex-col justify-between hover:border-bps-orange/40 transition">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-bps-orange-light text-bps-orange-dark flex items-center justify-center mb-3">
+                    <i data-lucide="printer" class="w-5 h-5"></i>
+                  </div>
+                  <h4 class="font-bold text-sm text-slate-900">Ringkasan Eksekutif (Cetak)</h4>
+                  <p class="text-xs text-slate-500 mt-1">Cetak tampilan dashboard atau simpan sebagai PDF laporan harian pimpinan.</p>
+                </div>
+                <button
+                  onclick="window.print()"
+                  class="mt-4 w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+                >
+                  Cetak / Simpan PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-bps-border bg-white text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>&copy; 2026 Badan Pusat Statistik Kabupaten Maros • Sensus Ekonomi 2026 (SE2026)</span>
+        <span>Jl. Jend. Sudirman No. 1, Turikale, Kab. Maros, Sulawesi Selatan</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETAIL PETUGAS ==================== -->
+  <div
+    id="detail-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-white rounded-2xl border border-bps-border shadow-2xl max-w-lg w-full overflow-hidden animate-modal">
+      <div class="px-6 py-4 bg-bps-blue text-white flex items-center justify-between">
+        <div>
+          <h4 id="modal-title" class="text-base font-bold">Detail Progres Wilayah Tugas</h4>
+          <p id="modal-subtitle" class="text-xs text-blue-100 mt-0.5"></p>
+        </div>
+        <button
+          id="close-modal-btn"
+          class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition"
+          aria-label="Tutup modal"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 space-y-4 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-bps-border flex justify-end gap-2">
+        <button
+          id="modal-close-footer"
+          class="px-4 py-2 rounded-xl border border-bps-border bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"
+  >
+    <i data-lucide="check-circle" class="w-4 h-4 text-bps-green"></i>
+    <span id="toast-message">Berhasil</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
