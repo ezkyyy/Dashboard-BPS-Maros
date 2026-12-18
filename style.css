@@ -1,15 +1,32 @@
 /* =========================================================
    Monitoring SE2026 - BPS Kabupaten Maros
    Custom Stylesheet (style.css)
+   Tema: Oranye BPS + Heatmap progres lapangan (realtime)
    ========================================================= */
 
 :root {
-  --bps-blue: #005AA9;
-  --bps-blue-dark: #004687;
-  --bps-green: #6DBE45;
-  --bps-orange: #F7941D;
-  --bps-canvas: #F4F7FA;
-  --bps-border: #E2E8F0;
+  /* Tema oranye (semua nilai lolos WCAG AA untuk teks/ikon) */
+  --bps-primary: #e2620f;         /* aksen grafis, hanya teks besar/ikon */
+  --bps-primary-strong: #b45309;  /* fill tombol + teks putih -> 5.0:1 */
+  --bps-primary-ink: #9a4708;     /* teks brand di surface terang -> 6.4:1 */
+  --bps-primary-dark: #7c2d12;    /* hover / sidebar bawah -> 9.4:1 */
+  --bps-primary-light: #fff3e6;
+  --bps-green: #15803d;
+  --bps-green-dark: #14532d;
+  --bps-green-light: #f0fdf4;
+  --bps-warn: #dc2626;
+  --bps-warn-dark: #b91c1c;
+  --bps-warn-light: #fef2f2;
+  --bps-canvas: #f7f4f1;
+  --bps-border: #e6ded6;
+
+  /* Heatmap progres: semakin hijau = progres lapangan semakin bagus */
+  --heat-1: #15803d; /* >= 85  Sangat Baik */
+  --heat-2: #4d7c0f; /* 70-84  Baik */
+  --heat-3: #a16207; /* 55-69  Cukup */
+  --heat-4: #c2410c; /* 40-54  Kurang */
+  --heat-5: #b91c1c; /* < 40   Kritis */
+  --heat-na: #efe9e3;
 }
 
 html {
@@ -23,30 +40,182 @@ body {
 
 /* Sidebar Navigation States */
 .nav-item {
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.11);
+  background-color: rgba(255, 255, 255, 0.13);
   color: #ffffff;
 }
 
 .nav-item.active {
   background-color: #ffffff;
-  color: var(--bps-blue);
+  color: var(--bps-primary-strong);
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0, 26, 56, 0.18);
+  box-shadow: 0 4px 12px rgba(74, 30, 6, 0.22);
 }
 
 .nav-item.active i,
 .nav-item.active svg {
-  color: var(--bps-blue);
+  color: var(--bps-primary);
 }
 
-/* Subtle Card Lift */
+/* Sidebar: gradasi oranye tua agar teks putih selalu >= 4.5:1 */
+.sidebar-shell {
+  background-color: var(--bps-primary-dark);
+  background-image: linear-gradient(
+    170deg,
+    var(--bps-primary-strong) 0%,
+    #93400b 52%,
+    var(--bps-primary-dark) 100%
+  );
+}
+
+/* Kartu KPI */
 .kpi-card {
   position: relative;
   overflow: hidden;
+}
+
+/* ==================== HEATMAP PROGRES ==================== */
+/* Heatmap dibangun sebagai <table> asli agar nilainya selalu terbaca
+   (baris = kecamatan, kolom = indikator / hari). */
+.heat-table {
+  border-collapse: separate;
+  border-spacing: 4px;
+  width: auto;
+  min-width: 100%;
+}
+
+.heat-table th {
+  font-weight: 700;
+  text-align: left;
+  color: #1c1917;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.heat-table thead th {
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #57534e;
+  text-align: center;
+  padding-bottom: 2px;
+  line-height: 1.25;
+}
+
+.heat-rowlabel {
+  font-size: 12px;
+  max-width: 176px;
+}
+
+.heat-rowlabel .heat-rowpct {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Baris yang sedang difokus lewat remah-jejak wilayah */
+.heat-row-focus {
+  border-left: 3px solid var(--bps-primary);
+  padding-left: 6px;
+}
+
+.heat-cell {
+  background-color: var(--heat, var(--heat-na));
+  color: #ffffff;
+  border-radius: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: transform 0.16s ease-out, box-shadow 0.16s ease-out,
+    background-color 0.45s ease-out;
+}
+
+.heat-cell--md {
+  min-width: 74px;
+  height: 42px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.heat-cell--sm {
+  min-width: 34px;
+  height: 32px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.heat-cell:hover {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 12px rgba(74, 30, 6, 0.25);
+  position: relative;
+  z-index: 1;
+}
+
+.heat-na-note {
+  color: #78716c;
+  font-size: 11px;
+}
+
+.heat-legend-swatch {
+  width: 30px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Sorotan singkat saat nilai berubah dari feed realtime */
+@keyframes heatFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(226, 98, 15, 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgba(226, 98, 15, 0);
+  }
+}
+
+.heat-flash {
+  animation: heatFlash 0.9s ease-out;
+}
+
+@keyframes rowFlash {
+  from {
+    background-color: var(--bps-primary-light);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.row-flash {
+  animation: rowFlash 1.4s ease-out;
+}
+
+@keyframes valueBump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.value-bump {
+  animation: valueBump 0.45s ease-out;
+}
+
+/* Indikator "live" */
+.live-dot {
+  background-color: var(--bps-green);
+}
+
+.live-dot--paused {
+  background-color: #78716c;
 }
 
 /* Custom Scrollbar */
@@ -56,16 +225,22 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f1ece7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d6c9bd;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #b8a694;
+}
+
+/* Fokus keyboard yang terlihat di semua kontrol */
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--bps-primary-strong);
+  outline-offset: 2px;
 }
 
 /* Modal Entrance Animation */
@@ -89,17 +264,137 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Hormati preferensi reduced-motion: data tetap jalan, gerak berhenti */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .heat-cell,
+  .heat-cell:hover {
+    transition: background-color 0.2s linear;
+    transform: none;
+  }
+
+  .heat-flash,
+  .row-flash,
+  .value-bump,
+  .peta-flash,
+  .animate-modal,
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
+  }
+}
+
+/* ==================== PETA PROGRES LAPANGAN ==================== */
+#peta-progres {
+  background: #EFE9E3;
+}
+
+/* Mode rujukan: choropleth polos di atas latar putih, tanpa tile */
+#peta-progres.mode-wilayah {
+  background: #FFFFFF;
+}
+
+#peta-progres.mode-wilayah .peta-label-nama,
+#peta-progres.mode-wilayah .peta-label-nilai {
+  color: #FFFFFF;
+  text-shadow: 0 1px 2.5px rgba(28, 25, 23, 0.9), 0 0 4px rgba(28, 25, 23, 0.55);
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+/* Label nama kecamatan di tengah polygon */
+.peta-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  text-align: center;
+  line-height: 1.15;
+  pointer-events: none;
+}
+
+.peta-label .peta-label-nama {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1C1917;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.peta-label .peta-label-nilai {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+
+.peta-popup .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1px solid var(--bps-border);
+  box-shadow: 0 10px 25px -8px rgba(74, 30, 6, 0.3);
+}
+
+.peta-popup .leaflet-popup-content {
+  margin: 12px 14px;
+  line-height: 1.5;
+}
+
+.peta-peringatan {
+  position: absolute;
+  inset: auto 12px 12px 12px;
+  z-index: 500;
+  background: #fff;
+  border: 1px solid var(--bps-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.leaflet-control-zoom a {
+  color: #44403C;
+}
+
+/* Tombol aktif pilihan peta dasar */
+.peta-basemap-aktif {
+  background: #fff;
+  color: #7C2D12;
+  box-shadow: 0 1px 2px rgba(41, 26, 15, 0.12);
+}
+
+@keyframes petaFlash {
+  0% {
+    stroke: #7C2D12;
+    stroke-width: 3.4;
+    stroke-opacity: 0.95;
+  }
+  100% {
+    stroke-width: 1.1;
+    stroke-opacity: 0;
+  }
+}
+
+.peta-flash {
+  animation: petaFlash 1.1s ease-out;
+}
+
 /* Print Styles for Executive Report */
 @media print {
   aside,
   header button,
   #period-filter,
   #sync-btn,
+  #live-toggle,
   #export-csv-btn,
   #search-input,
   #kecamatan-filter,
   #status-filter,
-  #table-pagination {
+  #table-pagination,
+  .no-print {
     display: none !important;
   }
 
@@ -113,5 +408,17 @@ body {
 
   .shadow-card {
     box-shadow: none !important;
+  }
+
+  .heat-cell {
+    /* pastikan warna heatmap ikut tercetak */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Peta tetap tercetak, hanya kendaliLeaflet yang disembunyikan */
+  .leaflet-control-zoom,
+  .leaflet-control-attribution {
+    display: none !important;
   }
 }
